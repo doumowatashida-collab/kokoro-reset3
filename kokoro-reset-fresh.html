@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f1a27">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="こころリセット">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>こころリセット</title>
+    <link rel="manifest" href="kokoro-reset-fresh.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="kokoro-reset-fresh.css?v=1">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">1〜5分のセルフケア</p>
+          <h1>こころリセット</h1>
+        </div>
+        <button class="header-button" type="button" data-route="settings">設定</button>
+      </header>
+
+      <main id="app" tabindex="-1">
+        <section class="screen is-active" data-screen="home">
+          <article class="hero-panel">
+            <p class="date-pill" id="todayLabel">今日</p>
+            <h2>少しずつ☺️</h2>
+            <p class="lead" id="dailyMessage">今できることを少しずつしよう。</p>
+            <div class="action-stack">
+              <button class="btn btn-primary" type="button" data-route="calm">今すぐ落ち着く</button>
+              <button class="btn btn-secondary" type="button" data-route="morning">朝の30秒チェック</button>
+              <button class="btn btn-soft" type="button" data-route="sleep">夜の睡眠準備</button>
+            </div>
+          </article>
+
+          <article class="card reminder-card is-hidden" id="reminderCard" aria-live="polite">
+            <div>
+              <p class="eyebrow">Reminder</p>
+              <h3 id="reminderTitle">そろそろ整える時間です</h3>
+              <p class="lead" id="reminderBody">短くても大丈夫です。</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="reminderActionBtn">開く</button>
+          </article>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>戻ってきた回数</span>
+              <strong id="returnCount">0</strong>
+              <small>記録された小さな実施</small>
+            </article>
+            <article class="stat-card">
+              <span>今週の実施回数</span>
+              <strong id="weekCountHome">0</strong>
+              <small>月曜から今日まで</small>
+            </article>
+          </div>
+
+          <article class="layer-card layer-calm">
+            <p class="eyebrow">Layer 1</p>
+            <h3>今すぐ落ち着く</h3>
+            <div class="quick-grid">
+              <button class="quick-card" type="button" data-route="breathing"><span>1分呼吸</span><small>4秒吸って、6秒吐く</small></button>
+              <button class="quick-card" type="button" data-route="grounding"><span>5-4-3-2-1</span><small>今ここへ戻る</small></button>
+              <button class="quick-card" type="button" data-route="reframing"><span>3問リフレーミング</span><small>見方を少し広げる</small></button>
+              <button class="quick-card" type="button" data-route="problem"><span>変えられること整理</span><small>今日できることを少しずつ。</small></button>
+            </div>
+          </article>
+
+          <article class="layer-card layer-daily">
+            <p class="eyebrow">Layer 2</p>
+            <h3>毎日整える</h3>
+            <div class="quick-grid">
+              <button class="quick-card" type="button" data-route="morning"><span>朝の30秒チェック</span><small>気分と睡眠を見る</small></button>
+              <button class="quick-card" type="button" data-route="midday"><span>昼の1分リセット</span><small>仕事中にも短く戻る</small></button>
+              <button class="quick-card" type="button" data-route="sleep"><span>睡眠準備</span><small>明日の不安を外に出す</small></button>
+              <button class="quick-card" type="button" data-route="recovery"><span>回復行動チェック</span><small>0個でも大丈夫</small></button>
+              <button class="quick-card" type="button" data-route="media"><span>SNS・ニュース休憩</span><small>明日の負担を少し軽く</small></button>
+              <button class="quick-card" type="button" data-route="journal"><span>3行ジャーナル</span><small>今日を短くしまう</small></button>
+            </div>
+          </article>
+
+          <article class="layer-card layer-long">
+            <p class="eyebrow">Layer 3</p>
+            <h3>長期的に育てる</h3>
+            <div class="quick-grid">
+              <button class="quick-card" type="button" data-route="weekly">週間レビュー</button>
+              <button class="quick-card" type="button" data-route="habits">if-thenプランとグラフ</button>
+              <button class="quick-card" type="button" data-route="warning">前兆メモ</button>
+              <button class="quick-card" type="button" data-route="relapse">再発予防プラン</button>
+            </div>
+          </article>
+
+          <article class="card todo-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Today</p>
+                <h3>今日の実施状況</h3>
+              </div>
+            </div>
+            <div class="status-list" id="todayStatusList"></div>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="calm">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card intro-card">
+            <p class="eyebrow">Quick care</p>
+            <h2>今できることを少しずつしよう。</h2>
+            <p class="lead">迷ったら、1分呼吸からで大丈夫です。</p>
+          </article>
+          <div class="menu-list">
+            <button class="menu-card" type="button" data-route="breathing"><strong>1分呼吸ガイド</strong><small>吸う4秒、吐く6秒。</small></button>
+            <button class="menu-card" type="button" data-route="grounding"><strong>5-4-3-2-1グラウンディング</strong><small>五感で今ここへ戻ります。</small></button>
+            <button class="menu-card" type="button" data-route="reframing"><strong>3問リフレーミング</strong><small>できごとと見方を分けます。</small></button>
+            <button class="menu-card" type="button" data-route="problem"><strong>変えられること整理</strong><small>今日できることを少しずつ。</small></button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="breathing">
+          <button class="back-button" type="button" data-route="calm">← メニューへ</button>
+          <article class="card breathing-card">
+            <div class="breathing-total"><span>残り</span><strong id="breathingTotalTimer">60秒</strong></div>
+            <p class="eyebrow">1 minute</p>
+            <h2>1分呼吸ガイド</h2>
+            <p class="lead">外側の円を目安に、内側の円を見ながら呼吸します。</p>
+            <svg class="breathing-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="breathing-guide" cx="110" cy="110" r="88"></circle>
+              <circle class="breathing-inner" id="breathingInnerCircle" cx="110" cy="110" r="38"></circle>
+            </svg>
+            <div class="breathing-status" aria-live="polite">
+              <strong id="breathingPhase">準備</strong>
+              <span id="breathingTimer">4秒</span>
+            </div>
+            <div class="progress-track"><span id="breathingProgress"></span></div>
+            <div class="button-row">
+              <button class="btn btn-primary" type="button" id="startBreathingBtn">はじめる</button>
+              <button class="btn btn-secondary" type="button" id="resetBreathingBtn">リセット</button>
+            </div>
+          </article>
+          <article class="card feedback-card is-hidden" id="breathingFeedback">
+            <h3>終わりました。今はどうですか？</h3>
+            <div class="feedback-grid">
+              <button class="btn btn-soft" type="button" data-breathing-feedback="少し落ち着いた">少し落ち着いた</button>
+              <button class="btn btn-soft" type="button" data-breathing-feedback="変わらない">変わらない</button>
+              <button class="btn btn-soft" type="button" data-breathing-feedback="まだつらい">まだつらい</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="checkin">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Check</p>
+            <h2>今日のチェック</h2>
+            <p class="lead">近い数字を選ぶだけで大丈夫です。</p>
+            <form id="checkinForm" class="form-stack">
+              <div class="slider-field"><label>怒り <output id="angerValue">0</output></label><input id="angerRange" type="range" min="0" max="10" value="0"></div>
+              <div class="slider-field"><label>不安 <output id="anxietyValue">0</output></label><input id="anxietyRange" type="range" min="0" max="10" value="0"></div>
+              <div class="slider-field"><label>ストレス <output id="stressValue">0</output></label><input id="stressRange" type="range" min="0" max="10" value="0"></div>
+              <div class="slider-field"><label>落ち込み <output id="lowMoodValue">0</output></label><input id="lowMoodRange" type="range" min="0" max="10" value="0"></div>
+              <button class="btn btn-primary" type="submit">おすすめを見る</button>
+            </form>
+          </article>
+          <article class="card recommendation-card is-hidden" id="recommendationPanel"></article>
+        </section>
+
+        <section class="screen" data-screen="grounding">
+          <button class="back-button" type="button" data-route="calm">← メニューへ</button>
+          <article class="card">
+            <p class="eyebrow">Grounding</p>
+            <h2>5-4-3-2-1グラウンディング</h2>
+            <p class="lead">書けないところはスキップできます。</p>
+            <p class="step-count" id="groundingStepText">1 / 5</p>
+            <label class="textarea-label" id="groundingPrompt" for="groundingTextarea">今見えるものを5つ</label>
+            <textarea id="groundingTextarea" rows="6"></textarea>
+            <div class="button-row">
+              <button class="btn btn-primary" id="groundingNextBtn" type="button">次へ</button>
+              <button class="btn btn-secondary" id="groundingSkipBtn" type="button">スキップ</button>
+            </div>
+            <div class="completion-panel is-hidden" id="groundingComplete"><h3>今ここに戻れました</h3><p>ここまでで大丈夫です。</p></div>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="reframing">
+          <button class="back-button" type="button" data-route="calm">← メニューへ</button>
+          <article class="card">
+            <p class="eyebrow">Reframing</p>
+            <h2>3問リフレーミング</h2>
+            <form id="reframingForm" class="form-stack">
+              <label class="textarea-label">何が起きた？</label><textarea id="eventInput" rows="3"></textarea>
+              <label class="textarea-label">自分はそれをどう解釈した？</label><textarea id="interpretationInput" rows="3"></textarea>
+              <label class="textarea-label">別の見方をするとしたら？</label><textarea id="alternativeInput" rows="3"></textarea>
+              <label class="textarea-label">次にできる小さなこと</label><textarea id="tinyActionInput" rows="3"></textarea>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="problem">
+          <button class="back-button" type="button" data-route="calm">← メニューへ</button>
+          <article class="card">
+            <p class="eyebrow">Sort</p>
+            <h2>変えられること整理</h2>
+            <form id="problemForm" class="form-stack">
+              <label class="textarea-label">今気になっていること</label><textarea id="concernInput" rows="3"></textarea>
+              <label class="textarea-label">自分で変えられること</label><textarea id="changeableInput" rows="3"></textarea>
+              <label class="textarea-label">自分では変えられないこと</label><textarea id="unchangeableInput" rows="3"></textarea>
+              <label class="textarea-label">今日できることを少しずつ</label><textarea id="smallStepInput" rows="3"></textarea>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="morning">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Morning</p>
+            <h2>朝の30秒チェック</h2>
+            <form id="morningForm" class="form-stack">
+              <div class="slider-field"><label>今日の気分 <output id="morningMoodValue">5</output></label><input id="morningMood" type="range" min="0" max="10" value="5"></div>
+              <div class="slider-field"><label>不安 <output id="morningAnxietyValue">0</output></label><input id="morningAnxiety" type="range" min="0" max="10" value="0"></div>
+              <div class="slider-field"><label>怒りやすさ <output id="morningIrritabilityValue">0</output></label><input id="morningIrritability" type="range" min="0" max="10" value="0"></div>
+              <div class="slider-field"><label>ストレス <output id="morningStressValue">0</output></label><input id="morningStress" type="range" min="0" max="10" value="0"></div>
+              <div class="slider-field"><label>体の疲れ <output id="morningFatigueValue">0</output></label><input id="morningFatigue" type="range" min="0" max="10" value="0"></div>
+              <label class="textarea-label">睡眠時間</label><input id="morningSleepHours" type="number" min="0" max="24" step="0.5" placeholder="例：6.5">
+              <div class="slider-field"><label>睡眠の質 <output id="morningSleepQualityValue">5</output></label><input id="morningSleepQuality" type="range" min="0" max="10" value="5"></div>
+              <label class="textarea-label">今日の一番小さな目標</label><textarea id="morningGoal" rows="3"></textarea>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="midday">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Midday</p>
+            <h2>昼の1分リセット</h2>
+            <form id="middayForm" class="form-stack">
+              <fieldset class="checkbox-field">
+                <legend>今やる小さなリセット</legend>
+                <label><input type="radio" name="middayReset" value="1分呼吸" checked>1分呼吸</label>
+                <label><input type="radio" name="middayReset" value="肩・首を30秒ゆるめる">肩・首を30秒ゆるめる</label>
+                <label><input type="radio" name="middayReset" value="3分だけ外に出る">3分だけ外に出る</label>
+                <label><input type="radio" name="middayReset" value="水を飲む">水を飲む</label>
+                <label><input type="radio" name="middayReset" value="今やることを1つだけ決める">今やることを1つだけ決める</label>
+              </fieldset>
+              <button class="btn btn-primary" type="submit">完了として保存</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="sleep">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Sleep</p>
+            <h2>夜の睡眠準備ルーティン</h2>
+            <p class="lead">不安をゼロにしなくて大丈夫です。頭の中にあるものを、少しだけ外に出しておきましょう。</p>
+            <form id="sleepForm" class="form-stack">
+              <fieldset class="checkbox-field">
+                <legend>できたこと</legend>
+                <label><input type="checkbox" name="sleepChecks" value="寝る前のSNS・ニュースを控えた">寝る前のSNS・ニュースを控えた</label>
+                <label><input type="checkbox" name="sleepChecks" value="3分呼吸をした">3分呼吸をした</label>
+              </fieldset>
+              <label class="textarea-label">明日の不安は何？</label><textarea id="tomorrowWorry" rows="3"></textarea>
+              <label class="textarea-label">明日できる小さなことは</label><textarea id="tomorrowStep" rows="3"></textarea>
+              <label class="textarea-label">今日良かったことは？</label><textarea id="sleepGoodThing" rows="3"></textarea>
+              <label class="textarea-label">就寝予定時刻</label><input id="bedtimePlan" type="time">
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="recovery">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Recovery</p>
+            <h2>今日の回復行動チェック</h2>
+            <p class="lead">0個でも大丈夫です。気づけたことが一歩です。</p>
+            <form id="recoveryForm" class="form-stack">
+              <fieldset class="checkbox-field" id="recoveryActionsBox"></fieldset>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="media">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Media break</p>
+            <h2>SNS・ニュース休憩チェック</h2>
+            <form id="mediaForm" class="form-stack">
+              <label><input type="checkbox" id="mediaTooMuch"> 今日SNSやニュースを見すぎたと感じる</label>
+              <label><input type="checkbox" id="mediaMoodUp"> 見た後に不安や怒りが増えた</label>
+              <label class="textarea-label">明日減らすなら、どの時間帯を減らすか</label><input id="mediaReduceTime" type="text" placeholder="例：寝る前">
+              <label class="textarea-label">代わりに行う小さな行動</label><textarea id="mediaAlternative" rows="3" placeholder="例：寝る前はニュースを見ず、1分呼吸をする"></textarea>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="journal">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Journal</p>
+            <h2>3行ジャーナル</h2>
+            <form id="journalForm" class="form-stack">
+              <label class="textarea-label">今日ストレスだったこと</label><textarea id="stressfulInput" rows="3"></textarea>
+              <label class="textarea-label">それに対して自分ができたこと</label><textarea id="managedInput" rows="3"></textarea>
+              <label class="textarea-label">今日良かったこと、助かったこと</label><textarea id="goodInput" rows="3"></textarea>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="weekly">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Weekly review</p>
+            <h2>週間レビュー</h2>
+            <p class="lead">責めるためではなく、パターンに気づくための振り返りです。</p>
+            <div class="stats-grid compact-stats" id="weeklyStats"></div>
+            <form id="weeklyForm" class="form-stack">
+              <label class="textarea-label">気分が安定していた日</label><textarea id="stableDays" rows="3"></textarea>
+              <label class="textarea-label">気分が崩れやすかった日</label><textarea id="hardDays" rows="3"></textarea>
+              <label class="textarea-label">効果があった行動</label><textarea id="workedActions" rows="3"></textarea>
+              <label class="textarea-label">来週増やしたい回復行動</label><textarea id="nextRecovery" rows="3"></textarea>
+              <label class="textarea-label">来週減らしたい負担</label><textarea id="nextReduce" rows="3"></textarea>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="warning">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Warning signs</p>
+            <h2>調子が崩れる前兆メモ</h2>
+            <form id="warningForm" class="form-stack">
+              <fieldset class="checkbox-field" id="warningSignsBox"></fieldset>
+              <label class="textarea-label">自由入力</label><textarea id="warningFree" rows="3"></textarea>
+              <label class="textarea-label">早めにする対処</label><textarea id="warningCoping" rows="3"></textarea>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="relapse">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Plan</p>
+            <h2>再発予防プラン</h2>
+            <p class="lead">これは弱さの証明ではありません。調子を崩しやすい時のための、自分用の安全計画です。</p>
+            <form id="relapseForm" class="form-stack">
+              <label class="textarea-label">自分の不調サイン</label><textarea id="relapseSigns" rows="3"></textarea>
+              <label class="textarea-label">悪化させやすい行動</label><textarea id="relapseRisk" rows="3"></textarea>
+              <label class="textarea-label">助けになる行動</label><textarea id="relapseHelps" rows="3"></textarea>
+              <label class="textarea-label">相談する相手</label><textarea id="relapsePerson" rows="3"></textarea>
+              <label class="textarea-label">仕事・予定を軽くする方法</label><textarea id="relapseLighten" rows="3"></textarea>
+              <label class="textarea-label">つらい時に自分へかける言葉</label><textarea id="relapseWords" rows="3"></textarea>
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="habits">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card intro-card">
+            <p class="eyebrow">Habit</p>
+            <h2>習慣</h2>
+            <p class="lead">連続記録が途切れても大丈夫。また戻ってくることが習慣化です。</p>
+          </article>
+          <div class="stats-grid">
+            <article class="stat-card"><span>今日実施したメニュー</span><strong id="todayLogCount">0</strong><small>小さな実施の合計</small></article>
+            <article class="stat-card"><span>今週の実施回数</span><strong id="weekCountHabits">0</strong><small>月曜から今日まで</small></article>
+          </div>
+          <article class="card"><h3>気分と生活習慣のグラフ</h3><div class="mood-chart" id="moodChart"></div></article>
+          <article class="card">
+            <h3>もしXならYする</h3>
+            <form id="planForm" class="ifthen-form">
+              <label>もし</label><input id="ifInput" type="text" placeholder="不安になったら">
+              <label>そのとき</label><input id="thenInput" type="text" placeholder="1分呼吸をする">
+              <button class="btn btn-primary" type="submit">保存する</button>
+            </form>
+            <div class="example-row">
+              <button type="button" class="chip-button" data-plan-if="不安になったら" data-plan-then="1分呼吸をする">不安</button>
+              <button type="button" class="chip-button" data-plan-if="寝る前に考えすぎたら" data-plan-then="明日の小さなことを書く">寝る前</button>
+              <button type="button" class="chip-button" data-plan-if="仕事中にイラッとしたら" data-plan-then="席を立って水を飲む">仕事中</button>
+            </div>
+            <div id="planList" class="plan-list"></div>
+          </article>
+        </section>
+
+        <section class="screen" data-screen="settings">
+          <button class="back-button" type="button" data-route="home">← ホームへ</button>
+          <article class="card">
+            <p class="eyebrow">Settings</p>
+            <h2>設定</h2>
+            <p class="lead">記録はこの端末のブラウザに保存されます。</p>
+            <section class="settings-block"><h3>iPhoneで使う</h3><div class="install-steps"><div><strong>1</strong><span>Safariで開く</span></div><div><strong>2</strong><span>共有ボタンを押す</span></div><div><strong>3</strong><span>ホーム画面に追加</span></div></div></section>
+            <section class="settings-block">
+              <h3>アプリ内リマインダー</h3>
+              <form id="reminderForm" class="reminder-form">
+                <label>朝のチェック</label><input id="morningReminderTime" type="time" value="08:30">
+                <label>昼のリセット</label><input id="noonReminderTime" type="time" value="12:30">
+                <label>夜の睡眠準備</label><input id="nightReminderTime" type="time" value="21:30">
+                <button class="btn btn-primary" type="submit">保存する</button>
+              </form>
+            </section>
+            <section class="settings-block"><h3>記録のエクスポート</h3><button class="btn btn-secondary" type="button" id="exportDataBtn">JSONをダウンロード</button></section>
+            <div id="dataSummary" class="data-summary"></div>
+            <button class="btn btn-danger" type="button" id="resetDataBtn">記録をリセット</button>
+          </article>
+        </section>
+      </main>
+
+      <nav class="bottom-nav">
+        <button type="button" class="is-active" data-route="home">ホーム</button>
+        <button type="button" data-route="checkin">チェック</button>
+        <button type="button" data-route="habits">習慣</button>
+        <button type="button" data-route="settings">設定</button>
+      </nav>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="kokoro-reset-fresh.js?v=1" defer></script>
+  </body>
+</html>
